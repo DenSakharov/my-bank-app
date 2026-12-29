@@ -5,6 +5,17 @@ spring:
   config:
     import: "consul:"
 
+  datasource:
+    url: ${ACCOUNTS_DB_URL:jdbc:postgresql://localhost:5433/mybank?currentSchema=accounts}
+    username: ${ACCOUNTS_DB_USER:accounts_user}
+    password: ${ACCOUNTS_DB_PASSWORD:accounts_password}
+
+  flyway:
+    enabled: true
+    default-schema: accounts
+    schemas: accounts
+    locations: classpath:db/migration
+
   cloud:
     consul:
       host: ${CONSUL_HOST:localhost}

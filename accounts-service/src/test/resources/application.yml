@@ -1,4 +1,7 @@
 spring:
+  application:
+    name: accounts-service
+
   cloud:
     consul:
       enabled: false
@@ -6,3 +9,9 @@ spring:
         enabled: false
       config:
         enabled: false
+
+  flyway:
+    enabled: true
+    default-schema: accounts
+    schemas: accounts
+    locations: classpath:db/migration
