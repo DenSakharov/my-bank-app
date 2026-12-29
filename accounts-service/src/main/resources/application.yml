@@ -2,5 +2,36 @@ spring:
   application:
     name: accounts-service
 
+  config:
+    import: "consul:"
+
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+
+      discovery:
+        service-name: ${spring.application.name}
+        hostname: ${SERVICE_HOST:host.docker.internal}
+        register-health-check: true
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+        health-check-critical-timeout: 2m
+        query-passing: true
+
+      config:
+        format: YAML
+        prefix: config
+        default-context: application
+
 server:
   port: 8082
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
