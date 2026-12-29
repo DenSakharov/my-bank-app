@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import ru.yandex.practicum.accountsservice.model.Account;
+import ru.yandex.practicum.accountsservice.model.AccountRecipient;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -41,16 +42,15 @@ public class AccountRepository {
                 .optional();
     }
 
-    public List<Account> findAllExcept(String login) {
+    public List<AccountRecipient> findRecipients(String login) {
         return jdbcClient.sql("""
-                SELECT login, name, birthdate, balance,
-                       created_at, updated_at
-                FROM accounts.accounts
-                WHERE login <> :login
-                ORDER BY name, login
-                """)
+            SELECT login, name
+            FROM accounts.accounts
+            WHERE login <> :login
+            ORDER BY name, login
+            """)
                 .param("login", login)
-                .query(ACCOUNT_ROW_MAPPER)
+                .query(AccountRecipient.class)
                 .list();
     }
 

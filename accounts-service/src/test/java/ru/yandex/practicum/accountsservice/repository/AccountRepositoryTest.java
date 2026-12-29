@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.accountsservice.config.PostgresTestConfiguration;
 import ru.yandex.practicum.accountsservice.model.Account;
+import ru.yandex.practicum.accountsservice.model.AccountRecipient;
 
 import java.time.LocalDate;
 
@@ -97,8 +98,8 @@ class AccountRepositoryTest {
         accountRepository.saveProfile("charlie", "Charlie", BIRTHDATE);
         accountRepository.saveProfile("bob", "Bob", BIRTHDATE);
 
-        assertThat(accountRepository.findAllExcept("alice"))
-                .extracting(Account::login)
+        assertThat(accountRepository.findRecipients("alice"))
+                .extracting(AccountRecipient::login)
                 .containsExactly("bob", "charlie");
     }
 }
