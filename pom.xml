@@ -28,6 +28,7 @@
 
     <modules>
         <module>front-ui</module>
+        <module>gateway-service</module>
         <module>accounts-service</module>
         <module>cash-service</module>
         <module>transfer-service</module>
