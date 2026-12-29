@@ -1,0 +1,144 @@
+# =========================
+# Maven / Build artifacts
+# =========================
+target/
+build/
+out/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# =========================
+# Java
+# =========================
+*.class
+*.jar
+*.war
+*.ear
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# =========================
+# IntelliJ IDEA
+# =========================
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# =========================
+# Eclipse / STS
+# =========================
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.sts4-cache/
+
+# =========================
+# Visual Studio Code
+# =========================
+.vscode/
+.history/
+
+# =========================
+# Gradle
+# =========================
+.gradle/
+.gradle-cache/
+
+# =========================
+# Operating systems
+# =========================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# =========================
+# Environment / Secrets
+# =========================
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# =========================
+# Local configuration
+# =========================
+application-local.properties
+application-local.yml
+application-local.yaml
+application-secrets.properties
+application-secrets.yml
+application-secrets.yaml
+
+# =========================
+# Docker
+# =========================
+compose.override.yml
+compose.override.yaml
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# =========================
+# Infrastructure runtime data
+# =========================
+postgres-data/
+consul-data/
+keycloak-data/
+redis-data/
+
+# =========================
+# Logs / Temporary files
+# =========================
+logs/
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*.pid
+*.bak
+*~
+
+# =========================
+# Testing / Coverage
+# =========================
+coverage/
+test-results/
+surefire-reports/
+failsafe-reports/
+allure-results/
+allure-report/
+.jacoco/
+*.exec
+
+# =========================
+# Frontend tooling
+# =========================
+node_modules/
+dist/
+.npm/
+.npmrc.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
