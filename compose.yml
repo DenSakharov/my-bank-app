@@ -29,6 +29,22 @@ services:
       - consul-data:/consul/data
     restart: unless-stopped
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./infrastructure/keycloak:/opt/keycloak/data/import:ro
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   consul-data:
+  keycloak-data:
