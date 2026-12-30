@@ -3,6 +3,7 @@ package ru.yandex.practicum.accountsservice.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import ru.yandex.practicum.accountsservice.exception.OperationConflictException;
 import ru.yandex.practicum.accountsservice.model.*;
 import ru.yandex.practicum.accountsservice.repository.AccountOperationRepository;
 import ru.yandex.practicum.accountsservice.repository.AccountRepository;
@@ -201,7 +202,7 @@ public class AccountOperationService {
                         && existing.amount() == command.amount();
 
         if (!same) {
-            throw new IllegalArgumentException(
+            throw new OperationConflictException(
                     "Operation ID already used with different parameters"
             );
         }

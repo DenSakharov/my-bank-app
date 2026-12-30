@@ -15,3 +15,12 @@ spring:
     default-schema: accounts
     schemas: accounts
     locations: classpath:db/migration
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8090/realms/mybank
+          jwk-set-uri: http://localhost:8090/realms/mybank/protocol/openid-connect/certs
+          audiences:
+            - accounts-service

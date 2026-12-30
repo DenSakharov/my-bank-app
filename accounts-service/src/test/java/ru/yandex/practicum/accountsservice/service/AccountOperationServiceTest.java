@@ -1,5 +1,6 @@
 package ru.yandex.practicum.accountsservice.service;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +53,17 @@ class AccountOperationServiceTest {
 
         accountRepository.updateBalance("alice", 1000L);
         accountRepository.updateBalance("bob", 500L);
+    }
+
+    @AfterEach
+    void tearDown() {
+        jdbcClient.sql(
+                "DELETE FROM accounts.account_operations"
+        ).update();
+
+        jdbcClient.sql(
+                "DELETE FROM accounts.accounts"
+        ).update();
     }
 
     @Test
