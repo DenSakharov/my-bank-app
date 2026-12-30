@@ -1,6 +1,7 @@
 package ru.yandex.practicum.accountsservice.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.accountsservice.model.Account;
 import ru.yandex.practicum.accountsservice.model.AccountRecipient;
 import ru.yandex.practicum.accountsservice.repository.AccountRepository;
@@ -15,13 +16,16 @@ public class AccountService {
 
     private final AccountRepository accountRepository;
     private final Clock clock;
+    private final OutboxService outboxService;
 
     public AccountService(
             AccountRepository accountRepository,
-            Clock clock
+            Clock clock,
+            OutboxService outboxService
     ) {
         this.accountRepository = accountRepository;
         this.clock = clock;
+        this.outboxService = outboxService;
     }
 
     public Optional<Account> findByLogin(String login) {
@@ -32,6 +36,7 @@ public class AccountService {
         return accountRepository.findRecipients(login);
     }
 
+    @Transactional
     public Account saveProfile(
             String login,
             String name,
@@ -58,10 +63,14 @@ public class AccountService {
             );
         }
 
-        return accountRepository.saveProfile(
+        Account account = accountRepository.saveProfile(
                 login,
                 normalizedName,
                 birthdate
         );
+
+        outboxService.publishProfileUpdated(account.login());
+
+        return account;
     }
 }

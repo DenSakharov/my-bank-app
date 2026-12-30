@@ -27,13 +27,17 @@ class AccountServiceTest {
 
     private AccountService accountService;
 
+    @Mock
+    private OutboxService outboxService;
+
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
         accountService = new AccountService(
                 accountRepository,
-                clock
+                clock,
+                outboxService
         );
     }
 
@@ -63,6 +67,8 @@ class AccountServiceTest {
         verify(accountRepository).saveProfile(
                 "alice", "Alice", birthdate
         );
+
+        verify(outboxService).publishProfileUpdated("alice");
     }
 
     @Test
@@ -76,6 +82,8 @@ class AccountServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(accountRepository);
+
+        verifyNoInteractions(accountRepository, outboxService);
     }
 
     @Test
@@ -89,6 +97,8 @@ class AccountServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(accountRepository);
+
+        verifyNoInteractions(accountRepository, outboxService);
     }
 
     @Test
@@ -102,6 +112,8 @@ class AccountServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(accountRepository);
+
+        verifyNoInteractions(accountRepository, outboxService);
     }
 
     @Test
@@ -113,6 +125,8 @@ class AccountServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(accountRepository);
+
+        verifyNoInteractions(accountRepository, outboxService);
     }
 
     @Test
@@ -126,6 +140,8 @@ class AccountServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(accountRepository);
+
+        verifyNoInteractions(accountRepository, outboxService);
     }
 
     @Test
@@ -139,5 +155,7 @@ class AccountServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(accountRepository);
+
+        verifyNoInteractions(accountRepository, outboxService);
     }
 }
