@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.ActiveProfiles;
 import ru.yandex.practicum.accountsservice.config.PostgresTestConfiguration;
 import ru.yandex.practicum.accountsservice.model.*;
 import ru.yandex.practicum.accountsservice.repository.AccountRepository;
@@ -20,6 +21,7 @@ import static org.assertj.core.api.Assertions.*;
 
 @SpringBootTest
 @Import(PostgresTestConfiguration.class)
+@ActiveProfiles("test")
 class AccountOperationServiceTest {
 
     @Autowired
