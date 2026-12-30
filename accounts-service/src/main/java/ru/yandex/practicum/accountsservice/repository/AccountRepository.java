@@ -80,4 +80,35 @@ public class AccountRepository {
                 .query(ACCOUNT_ROW_MAPPER)
                 .single();
     }
+
+    public Optional<Account> findByLoginForUpdate(String login) {
+        return jdbcClient.sql("""
+            SELECT login, name, birthdate, balance,
+                   created_at, updated_at
+            FROM accounts.accounts
+            WHERE login = :login
+            FOR UPDATE
+            """)
+                .param("login", login)
+                .query(ACCOUNT_ROW_MAPPER)
+                .optional();
+    }
+
+    public void updateBalance(String login, long balance) {
+        int affectedRows = jdbcClient.sql("""
+            UPDATE accounts.accounts
+            SET balance = :balance,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE login = :login
+            """)
+                .param("login", login)
+                .param("balance", balance)
+                .update();
+
+        if (affectedRows != 1) {
+            throw new IllegalStateException(
+                    "Account balance update failed"
+            );
+        }
+    }
 }
