@@ -2,8 +2,16 @@ spring:
   application:
     name: cash-service
 
-  config:
-    import: "consul:"
+  datasource:
+    url: ${CASH_DB_URL:jdbc:postgresql://localhost:5433/mybank?currentSchema=cash}
+    username: ${CASH_DB_USER:cash_user}
+    password: ${CASH_DB_PASSWORD:cash_password}
+
+  flyway:
+    enabled: true
+    default-schema: cash
+    schemas: cash
+    locations: classpath:db/migration
 
   cloud:
     consul:
@@ -24,6 +32,28 @@ spring:
         prefix: config
         default-context: application
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8090/realms/mybank}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8090/realms/mybank/protocol/openid-connect/certs}
+          audiences:
+            - cash-service
+
+      client:
+        registration:
+          cash-service:
+            provider: keycloak
+            client-id: cash-service
+            client-secret: ${CASH_CLIENT_SECRET:cash-service-secret}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+
+        provider:
+          keycloak:
+            token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8090/realms/mybank/protocol/openid-connect/token}
+
 server:
   port: 8083
 
@@ -35,3 +65,16 @@ management:
   endpoint:
     health:
       show-details: never
+
+app:
+  outbox:
+    enabled: ${OUTBOX_ENABLED:true}
+    poll-interval-ms: 2000
+    initial-delay-ms: 5000
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "!test"
+    import: "consul:"

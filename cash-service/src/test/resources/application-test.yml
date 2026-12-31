@@ -6,3 +6,7 @@ spring:
         enabled: false
       config:
         enabled: false
+
+app:
+  outbox:
+    enabled: false
