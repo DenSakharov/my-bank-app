@@ -1,7 +1,4 @@
 spring:
-  config:
-    import: "optional:consul:"
-
   cloud:
     consul:
       enabled: false
@@ -9,3 +6,6 @@ spring:
         enabled: false
       config:
         enabled: false
+      app:
+        outbox:
+          enabled: false

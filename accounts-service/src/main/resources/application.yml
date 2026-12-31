@@ -2,8 +2,22 @@ spring:
   application:
     name: accounts-service
 
-  config:
-    import: "consul:"
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        service-name: ${spring.application.name}
+        hostname: ${SERVICE_HOST:host.docker.internal}
+        register-health-check: true
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+        health-check-critical-timeout: 2m
+        query-passing: true
+      config:
+        format: YAML
+        prefix: config
+        default-context: application
 
   datasource:
     url: ${ACCOUNTS_DB_URL:jdbc:postgresql://localhost:5433/mybank?currentSchema=accounts}
@@ -25,24 +39,18 @@ spring:
           audiences:
             - accounts-service
 
-  cloud:
-    consul:
-      host: ${CONSUL_HOST:localhost}
-      port: ${CONSUL_PORT:8500}
+      client:
+        registration:
+          accounts-service:
+            provider: keycloak
+            client-id: accounts-service
+            client-secret: ${ACCOUNTS_CLIENT_SECRET:accounts-service-secret}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
 
-      discovery:
-        service-name: ${spring.application.name}
-        hostname: ${SERVICE_HOST:host.docker.internal}
-        register-health-check: true
-        health-check-path: /actuator/health
-        health-check-interval: 10s
-        health-check-critical-timeout: 2m
-        query-passing: true
-
-      config:
-        format: YAML
-        prefix: config
-        default-context: application
+        provider:
+          keycloak:
+            token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8090/realms/mybank/protocol/openid-connect/token}
 
 server:
   port: 8082
@@ -55,3 +63,17 @@ management:
   endpoint:
     health:
       show-details: never
+
+app:
+  outbox:
+    enabled: ${OUTBOX_ENABLED:true}
+    poll-interval-ms: 2000
+    initial-delay-ms: 5000
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: "!test"
+    import: "consul:"
