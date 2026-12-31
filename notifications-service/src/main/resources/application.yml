@@ -2,14 +2,30 @@ spring:
   application:
     name: notifications-service
 
-  config:
-    import: "consul:"
+  datasource:
+    url: ${NOTIFICATIONS_DB_URL:jdbc:postgresql://localhost:5433/mybank?currentSchema=notifications}
+    username: ${NOTIFICATIONS_DB_USER:notifications_user}
+    password: ${NOTIFICATIONS_DB_PASSWORD:notifications_password}
+
+  flyway:
+    enabled: true
+    default-schema: notifications
+    schemas: notifications
+    locations: classpath:db/migration
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8090/realms/mybank}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8090/realms/mybank/protocol/openid-connect/certs}
+          audiences:
+            - notifications-service
 
   cloud:
     consul:
       host: ${CONSUL_HOST:localhost}
       port: ${CONSUL_PORT:8500}
-
       discovery:
         service-name: ${spring.application.name}
         hostname: ${SERVICE_HOST:host.docker.internal}
@@ -18,7 +34,6 @@ spring:
         health-check-interval: 10s
         health-check-critical-timeout: 2m
         query-passing: true
-
       config:
         format: YAML
         prefix: config
@@ -35,3 +50,10 @@ management:
   endpoint:
     health:
       show-details: never
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "!test"
+    import: "consul:"

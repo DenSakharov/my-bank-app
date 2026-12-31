@@ -109,6 +109,11 @@
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>ru.yandex.practicum</groupId>
+            <artifactId>common-security</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>

@@ -1,4 +1,4 @@
-package ru.yandex.practicum.accountsservice.config;
+package ru.yandex.practicum.common.security;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.GrantedAuthority;
@@ -10,11 +10,10 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class JwtAuthenticationConverterTest {
+class KeycloakJwtAuthenticationConverterFactoryTest {
 
     private final JwtAuthenticationConverter converter =
-            new SecurityConfiguration()
-                    .jwtAuthenticationConverter();
+            KeycloakJwtAuthenticationConverterFactory.create();
 
     private Jwt.Builder tokenBuilder() {
         return Jwt.withTokenValue("test-token")

@@ -27,6 +27,7 @@
     </properties>
 
     <modules>
+        <module>common-security</module>
         <module>front-ui</module>
         <module>gateway-service</module>
         <module>accounts-service</module>
@@ -43,6 +44,12 @@
                 <version>${spring-cloud.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>ru.yandex.practicum</groupId>
+                <artifactId>common-security</artifactId>
+                <version>${project.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
