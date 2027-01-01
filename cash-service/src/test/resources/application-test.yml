@@ -10,3 +10,5 @@ spring:
 app:
   outbox:
     enabled: false
+  recovery:
+    enabled: false

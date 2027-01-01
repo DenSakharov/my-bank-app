@@ -71,6 +71,10 @@ app:
     enabled: ${OUTBOX_ENABLED:true}
     poll-interval-ms: 2000
     initial-delay-ms: 5000
+  recovery:
+    enabled: ${RECOVERY_ENABLED:true}
+    poll-interval-ms: 5000
+    initial-delay-ms: 10000
 
 resilience4j:
   circuitbreaker:
