@@ -1,4 +1,4 @@
-package ru.yandex.practicum.accountsservice.model;
+package ru.yandex.practicum.common.outbox.model;
 
 import java.time.Instant;
 import java.util.UUID;

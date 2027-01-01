@@ -111,7 +111,7 @@
 
         <dependency>
             <groupId>ru.yandex.practicum</groupId>
-            <artifactId>common-security</artifactId>
+            <artifactId>common-infrastructure</artifactId>
         </dependency>
 
     </dependencies>

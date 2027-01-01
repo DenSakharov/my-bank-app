@@ -14,6 +14,7 @@ public class PostgresTestConfiguration {
         return new PostgreSQLContainer<>("postgres:16-alpine")
                 .withDatabaseName("mybank")
                 .withUsername("accounts_user")
-                .withPassword("accounts_password");
+                .withPassword("accounts_password")
+                .withUrlParam("currentSchema", "accounts");
     }
 }

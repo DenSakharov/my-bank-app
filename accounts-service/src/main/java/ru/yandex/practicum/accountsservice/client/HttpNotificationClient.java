@@ -7,13 +7,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import ru.yandex.practicum.accountsservice.dto.NotificationRequest;
 import ru.yandex.practicum.accountsservice.model.AccountProfileUpdatedEvent;
-import ru.yandex.practicum.accountsservice.model.OutboxEvent;
+import ru.yandex.practicum.common.outbox.client.OutboxEventPublisher;
+import ru.yandex.practicum.common.outbox.model.OutboxEvent;
 
 import static org.springframework.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId;
 import static org.springframework.security.oauth2.client.web.client.RequestAttributePrincipalResolver.principal;
 
 @Component
-public class HttpNotificationClient implements NotificationClient {
+public class HttpNotificationClient implements OutboxEventPublisher {
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
@@ -30,7 +31,7 @@ public class HttpNotificationClient implements NotificationClient {
     }
 
     @Override
-    public void send(OutboxEvent event) {
+    public void publish(OutboxEvent event) {
         var payload = deserialize(event.payload());
 
         var request = new NotificationRequest(

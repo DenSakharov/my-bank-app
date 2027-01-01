@@ -9,8 +9,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.accountsservice.config.PostgresTestConfiguration;
-import ru.yandex.practicum.accountsservice.model.OutboxEvent;
-import ru.yandex.practicum.accountsservice.model.OutboxStatus;
+import ru.yandex.practicum.common.outbox.model.OutboxEvent;
+import ru.yandex.practicum.common.outbox.model.OutboxStatus;
+import ru.yandex.practicum.common.outbox.repository.OutboxRepository;
 
 import java.util.UUID;
 

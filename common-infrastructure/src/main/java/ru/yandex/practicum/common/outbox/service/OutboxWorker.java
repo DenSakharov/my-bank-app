@@ -1,11 +1,11 @@
-package ru.yandex.practicum.accountsservice.service;
+package ru.yandex.practicum.common.outbox.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
-import ru.yandex.practicum.accountsservice.client.NotificationClient;
-import ru.yandex.practicum.accountsservice.model.OutboxEvent;
-import ru.yandex.practicum.accountsservice.repository.OutboxRepository;
+import ru.yandex.practicum.common.outbox.client.OutboxEventPublisher;
+import ru.yandex.practicum.common.outbox.model.OutboxEvent;
+import ru.yandex.practicum.common.outbox.repository.OutboxRepository;
 
 public class OutboxWorker {
 
@@ -17,14 +17,14 @@ public class OutboxWorker {
     private static final long INITIAL_DELAY_SECONDS = 5;
 
     private final OutboxRepository outboxRepository;
-    private final NotificationClient notificationClient;
+    private final OutboxEventPublisher eventPublisher;
 
     public OutboxWorker(
             OutboxRepository outboxRepository,
-            NotificationClient notificationClient
+            OutboxEventPublisher eventPublisher
     ) {
         this.outboxRepository = outboxRepository;
-        this.notificationClient = notificationClient;
+        this.eventPublisher = eventPublisher;
     }
 
     @Scheduled(
@@ -41,7 +41,7 @@ public class OutboxWorker {
 
     private void processEvent(OutboxEvent event) {
         try {
-            notificationClient.send(event);
+            eventPublisher.publish(event);
         } catch (RuntimeException exception) {
             handleFailure(event, exception);
             return;

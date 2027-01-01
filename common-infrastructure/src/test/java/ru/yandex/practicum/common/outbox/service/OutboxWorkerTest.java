@@ -1,4 +1,4 @@
-package ru.yandex.practicum.accountsservice.service;
+package ru.yandex.practicum.common.outbox.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -7,10 +7,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.yandex.practicum.accountsservice.client.NotificationClient;
-import ru.yandex.practicum.accountsservice.model.OutboxEvent;
-import ru.yandex.practicum.accountsservice.model.OutboxStatus;
-import ru.yandex.practicum.accountsservice.repository.OutboxRepository;
+import ru.yandex.practicum.common.outbox.client.OutboxEventPublisher;
+import ru.yandex.practicum.common.outbox.model.OutboxEvent;
+import ru.yandex.practicum.common.outbox.model.OutboxStatus;
+import ru.yandex.practicum.common.outbox.repository.OutboxRepository;
+import ru.yandex.practicum.common.outbox.service.OutboxWorker;
 
 import java.time.Instant;
 import java.util.List;
@@ -29,7 +30,7 @@ class OutboxWorkerTest {
     private OutboxRepository outboxRepository;
 
     @Mock
-    private NotificationClient notificationClient;
+    private OutboxEventPublisher eventPublisher;
 
     private OutboxWorker worker;
 
@@ -37,7 +38,7 @@ class OutboxWorkerTest {
     void setUp() {
         worker = new OutboxWorker(
                 outboxRepository,
-                notificationClient
+                eventPublisher
         );
     }
 
@@ -49,7 +50,7 @@ class OutboxWorkerTest {
         worker.processPendingEvents();
 
         verify(outboxRepository).findPending(20);
-        verifyNoInteractions(notificationClient);
+        verifyNoInteractions(eventPublisher);
         verifyNoMoreInteractions(outboxRepository);
     }
 
@@ -63,11 +64,11 @@ class OutboxWorkerTest {
         worker.processPendingEvents();
 
         var order = inOrder(
-                notificationClient,
+                eventPublisher,
                 outboxRepository
         );
 
-        order.verify(notificationClient).send(event);
+        order.verify(eventPublisher).publish(event);
         order.verify(outboxRepository)
                 .markProcessed(event.eventId());
 
@@ -95,8 +96,8 @@ class OutboxWorkerTest {
                 .thenReturn(List.of(event));
 
         doThrow(new IllegalStateException("Unavailable"))
-                .when(notificationClient)
-                .send(event);
+                .when(eventPublisher)
+                .publish(event);
 
         worker.processPendingEvents();
 
@@ -121,8 +122,8 @@ class OutboxWorkerTest {
                 .thenReturn(List.of(event));
 
         doThrow(new IllegalStateException("Unavailable"))
-                .when(notificationClient)
-                .send(event);
+                .when(eventPublisher)
+                .publish(event);
 
         worker.processPendingEvents();
 
@@ -147,7 +148,7 @@ class OutboxWorkerTest {
 
         worker.processPendingEvents();
 
-        verify(notificationClient).send(event);
+        verify(eventPublisher).publish(event);
         verify(outboxRepository)
                 .markProcessed(event.eventId());
 
@@ -164,8 +165,8 @@ class OutboxWorkerTest {
                 .thenReturn(List.of(first, second));
 
         doThrow(new IllegalStateException("Unavailable"))
-                .when(notificationClient)
-                .send(first);
+                .when(eventPublisher)
+                .publish(first);
 
         worker.processPendingEvents();
 
@@ -175,7 +176,7 @@ class OutboxWorkerTest {
                 "IllegalStateException"
         );
 
-        verify(notificationClient).send(second);
+        verify(eventPublisher).publish(second);
 
         verify(outboxRepository)
                 .markProcessed(second.eventId());
@@ -196,7 +197,7 @@ class OutboxWorkerTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Database unavailable");
 
-        verify(notificationClient).send(event);
+        verify(eventPublisher).publish(event);
 
         verify(outboxRepository, never())
                 .scheduleRetry(any(), anyLong(), anyString());

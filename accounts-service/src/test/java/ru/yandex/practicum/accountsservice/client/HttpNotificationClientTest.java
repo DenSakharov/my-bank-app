@@ -9,8 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import ru.yandex.practicum.accountsservice.model.OutboxEvent;
-import ru.yandex.practicum.accountsservice.model.OutboxStatus;
+import ru.yandex.practicum.common.outbox.model.OutboxEvent;
+import ru.yandex.practicum.common.outbox.model.OutboxStatus;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -64,7 +64,7 @@ class HttpNotificationClientTest {
                         .value("Account profile updated"))
                 .andRespond(withNoContent());
 
-        client.send(createEvent(PAYLOAD));
+        client.publish(createEvent(PAYLOAD));
 
         server.verify();
     }
@@ -74,7 +74,7 @@ class HttpNotificationClientTest {
         server.expect(requestTo(URL))
                 .andRespond(withServerError());
 
-        assertThatThrownBy(() -> client.send(createEvent(PAYLOAD)))
+        assertThatThrownBy(() -> client.publish(createEvent(PAYLOAD)))
                 .isInstanceOf(RestClientResponseException.class);
 
         server.verify();
@@ -85,7 +85,7 @@ class HttpNotificationClientTest {
         server.expect(requestTo(URL))
                 .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
 
-        assertThatThrownBy(() -> client.send(createEvent(PAYLOAD)))
+        assertThatThrownBy(() -> client.publish(createEvent(PAYLOAD)))
                 .isInstanceOf(RestClientResponseException.class);
 
         server.verify();
@@ -96,7 +96,7 @@ class HttpNotificationClientTest {
         server.expect(requestTo(URL))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN));
 
-        assertThatThrownBy(() -> client.send(createEvent(PAYLOAD)))
+        assertThatThrownBy(() -> client.publish(createEvent(PAYLOAD)))
                 .isInstanceOf(RestClientResponseException.class);
 
         server.verify();
@@ -104,7 +104,7 @@ class HttpNotificationClientTest {
 
     @Test
     void shouldRejectInvalidPayloadWithoutSendingRequest() {
-        assertThatThrownBy(() -> client.send(createEvent("invalid-json")))
+        assertThatThrownBy(() -> client.publish(createEvent("invalid-json")))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Failed to deserialize outbox event");
 

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.accountsservice.model.AccountProfileUpdatedEvent;
-import ru.yandex.practicum.accountsservice.repository.OutboxRepository;
+import ru.yandex.practicum.common.outbox.repository.OutboxRepository;
 
 import java.util.UUID;
 

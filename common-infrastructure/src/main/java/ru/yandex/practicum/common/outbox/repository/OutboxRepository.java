@@ -1,10 +1,10 @@
-package ru.yandex.practicum.accountsservice.repository;
+package ru.yandex.practicum.common.outbox.repository;
 
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import ru.yandex.practicum.accountsservice.model.OutboxEvent;
-import ru.yandex.practicum.accountsservice.model.OutboxStatus;
+import ru.yandex.practicum.common.outbox.model.OutboxEvent;
+import ru.yandex.practicum.common.outbox.model.OutboxStatus;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -49,7 +49,7 @@ public class OutboxRepository {
             String payload
     ) {
         jdbcClient.sql("""
-                INSERT INTO accounts.outbox_events (
+                INSERT INTO outbox_events (
                     event_id,
                     event_type,
                     aggregate_id,
@@ -81,7 +81,7 @@ public class OutboxRepository {
                        next_retry_at,
                        processed_at,
                        last_error
-                FROM accounts.outbox_events
+                FROM outbox_events
                 WHERE status = 'PENDING'
                   AND next_retry_at <= CURRENT_TIMESTAMP
                 ORDER BY next_retry_at, created_at, event_id
@@ -94,7 +94,7 @@ public class OutboxRepository {
 
     public void markProcessed(UUID eventId) {
         jdbcClient.sql("""
-            UPDATE accounts.outbox_events
+            UPDATE outbox_events
             SET status = 'PROCESSED',
                 attempts = attempts + 1,
                 processed_at = CURRENT_TIMESTAMP,
@@ -112,7 +112,7 @@ public class OutboxRepository {
             String error
     ) {
         jdbcClient.sql("""
-            UPDATE accounts.outbox_events
+            UPDATE outbox_events
             SET attempts = attempts + 1,
                 next_retry_at = CURRENT_TIMESTAMP
                     + (:delaySeconds * INTERVAL '1 second'),
@@ -128,7 +128,7 @@ public class OutboxRepository {
 
     public void markFailed(UUID eventId, String error) {
         jdbcClient.sql("""
-            UPDATE accounts.outbox_events
+            UPDATE outbox_events
             SET status = 'FAILED',
                 attempts = attempts + 1,
                 last_error = :error
